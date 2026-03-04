@@ -1,0 +1,98 @@
+services:
+  - type: web
+    name: ai-knowledge-base-api
+    env: docker
+    dockerfilePath: ./Dockerfile.prod
+    plan: starter
+    region: oregon
+    buildCommand: ""
+    startCommand: ""
+    envVars:
+      - key: APP_NAME
+        value: AI Knowledge Base
+      - key: APP_VERSION
+        value: 1.0.0
+      - key: DEBUG
+        value: false
+      - key: ENVIRONMENT
+        value: production
+      - key: API_V1_PREFIX
+        value: /api/v1
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: 8000
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ALGORITHM
+        value: HS256
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: 30
+      - key: REFRESH_TOKEN_EXPIRE_DAYS
+        value: 7
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4-turbo-preview
+      - key: OPENAI_EMBEDDING_MODEL
+        value: text-embedding-3-small
+      - key: OPENAI_MAX_TOKENS
+        value: 2000
+      - key: OPENAI_TEMPERATURE
+        value: 0.7
+      - key: MAX_FILE_SIZE_MB
+        value: 50
+      - key: ALLOWED_EXTENSIONS
+        value: pdf,docx,txt
+      - key: CHUNK_SIZE
+        value: 1000
+      - key: CHUNK_OVERLAP
+        value: 200
+      - key: TOP_K_RESULTS
+        value: 5
+      - key: SIMILARITY_THRESHOLD
+        value: 0.7
+      - key: MAX_CONTEXT_LENGTH
+        value: 4000
+      - key: RATE_LIMIT_PER_MINUTE
+        value: 60
+      - key: LOG_LEVEL
+        value: INFO
+      - key: LOG_FILE
+        value: logs/app.log
+      - key: CORS_ORIGINS
+        value: https://yourdomain.com
+      - key: CORS_ALLOW_CREDENTIALS
+        value: true
+      - key: CORS_ALLOW_METHODS
+        value: "*"
+      - key: CORS_ALLOW_HEADERS
+        value: "*"
+      - key: ENABLE_METRICS
+        value: true
+      - key: METRICS_PORT
+        value: 9090
+
+  - type: pserv
+    name: ai-knowledge-base-postgres
+    env: docker
+    dockerfilePath: ./docker/postgres/Dockerfile
+    plan: starter
+    region: oregon
+    disk:
+      name: postgres-data
+      mountPath: /var/lib/postgresql/data
+      sizeGB: 10
+    envVars:
+      - key: POSTGRES_USER
+        value: postgres
+      - key: POSTGRES_PASSWORD
+        generateValue: true
+      - key: POSTGRES_DB
+        value: ai_knowledge_base
+
+  - type: redis
+    name: ai-knowledge-base-redis
+    plan: starter
+    region: oregon
+    maxmemoryPolicy: allkeys-lru
